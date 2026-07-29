@@ -1,9 +1,14 @@
 *.class
 target/
+build/
+.gradle/
 *.iml
 .idea/
 *.jar
+!gradle/wrapper/gradle-wrapper.jar
 *.war
 *.ear
 hs_err_pid*
 .teamcity/
+.serena/
+.claude/settings.local.json

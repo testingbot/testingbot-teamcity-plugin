@@ -15,7 +15,7 @@
         <span class="smallNote">
             Set your TestingBot Key. You can get find this key in the <a href="https://testingbot.com/members" target="_blank">TestingBot member area</a>.
         </span>
-        <span class="error" id="error_<%= Constants.TB_KEY %>"/>
+        <span class="error" id="error_<%= Constants.TB_KEY %>"></span>
     </td>
 </tr>
 <tr id="<%= Constants.TB_SECRET %>.container">
@@ -26,7 +26,7 @@
         <span class="smallNote">
             Set your TestingBot Secret. You can get find this key in the <a href="https://testingbot.com/members" target="_blank">TestingBot member area</a>.
         </span>
-        <span class="error" id="error_<%= Constants.TB_SECRET %>"/>
+        <span class="error" id="error_<%= Constants.TB_SECRET %>"></span>
     </td>
 </tr>
 <tr id="<%= Constants.TB_TUNNEL %>.container">
@@ -39,6 +39,6 @@
         <span class="smallNote">
             With TestingBot tunnel you can run tests against websites that are not available on the public internet.
         </span>
-        <span class="error" id="error_<%= Constants.TB_TUNNEL %>"/>
+        <span class="error" id="error_<%= Constants.TB_TUNNEL %>"></span>
     </td>
 </tr>

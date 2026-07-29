@@ -1,0 +1,45 @@
+plugins {
+    id("io.github.rodm.teamcity-server")
+}
+
+dependencies {
+    implementation(project(":testingbot-teamcity-common"))
+    implementation("com.testingbot:testingbotrest:1.0.10") {
+        // testingbotrest wrongly declares junit as a compile dependency
+        exclude(group = "junit")
+        exclude(group = "org.hamcrest")
+    }
+    provided("org.jetbrains.teamcity:server-api:${property("teamcityVersion")}")
+    provided("org.jetbrains.teamcity:server-web-api:${property("teamcityVersion")}")
+    agent(project(path = ":testingbot-teamcity-agent", configuration = "plugin"))
+
+    testImplementation(platform("org.junit:junit-bom:5.11.4"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+teamcity {
+    version = property("teamcityVersion") as String
+
+    server {
+        archiveName = "testingbot-teamcity-${project.version}.zip"
+
+        descriptor {
+            name = "testingbot-teamcity"
+            displayName = "TestingBot"
+            version = project.version as String
+            description = "This plugin allows you to integrate your automated tests with TestingBot."
+            downloadUrl = "https://github.com/testingbot/testingbot-teamcity-plugin/releases"
+            email = "info@testingbot.com"
+            vendorName = "TestingBot"
+            vendorUrl = "https://testingbot.com"
+            vendorLogo = "https://testingbot.com/assets/logo-head.png"
+            useSeparateClassloader = true
+        }
+
+        publish {
+            token = (findProperty("marketplaceToken") as String?) ?: System.getenv("JETBRAINS_MARKETPLACE_TOKEN")
+            channels = listOf("default")
+        }
+    }
+}
