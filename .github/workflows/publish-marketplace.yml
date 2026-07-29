@@ -1,0 +1,34 @@
+name: Publish to JetBrains Marketplace
+
+# Publishing to the Marketplace can fail on its own (an expired token, a
+# rejected upload) after the GitHub release has already been created. This
+# lets you retry just that step without cutting a new tag.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Plugin version to build and publish, without the leading v
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v${{ inputs.version }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Publish
+        env:
+          JETBRAINS_MARKETPLACE_TOKEN: ${{ secrets.JETBRAINS_MARKETPLACE_TOKEN }}
+        run: ./gradlew publishPlugin -PpluginVersion="${{ inputs.version }}" --stacktrace
