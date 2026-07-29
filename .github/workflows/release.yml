@@ -1,0 +1,45 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build plugin
+        run: ./gradlew build -PpluginVersion="${GITHUB_REF_NAME#v}"
+
+      - name: Attest build provenance (OIDC)
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: testingbot-teamcity-server/build/distributions/*.zip
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            testingbot-teamcity-server/build/distributions/*.zip \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes
+
+      - name: Publish to JetBrains Marketplace
+        env:
+          JETBRAINS_MARKETPLACE_TOKEN: ${{ secrets.JETBRAINS_MARKETPLACE_TOKEN }}
+        run: ./gradlew publishPlugin -PpluginVersion="${GITHUB_REF_NAME#v}"
