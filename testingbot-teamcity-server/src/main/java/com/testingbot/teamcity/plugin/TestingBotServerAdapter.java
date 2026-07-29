@@ -74,9 +74,13 @@ public class TestingBotServerAdapter extends BuildServerAdapter {
         return null;
     }
 
+    TestingbotREST createRestClient(String key, String secret) {
+        return new TestingbotREST(key, secret);
+    }
+
     private void sendBuildNumber(SRunningBuild build, SBuildFeatureDescriptor feature, String sessionId) {
         try {
-            TestingbotREST testingbotREST = new TestingbotREST(
+            TestingbotREST testingbotREST = createRestClient(
                     feature.getParameters().get(Constants.TB_KEY),
                     feature.getParameters().get(Constants.TB_SECRET));
             TestingbotTest test = testingbotREST.getTest(sessionId);

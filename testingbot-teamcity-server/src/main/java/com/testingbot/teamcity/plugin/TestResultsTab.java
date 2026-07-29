@@ -113,7 +113,7 @@ public class TestResultsTab extends ViewLogTab {
         return getTBBuildFeature(build) != null && super.isAvailable(request, build);
     }
 
-    private static List<TestResultRow> toRows(Collection<TestingbotTest> tests) {
+    static List<TestResultRow> toRows(Collection<TestingbotTest> tests) {
         if (tests == null) {
             return Collections.emptyList();
         }
@@ -128,7 +128,7 @@ public class TestResultsTab extends ViewLogTab {
      * The TestingBot build these tests are grouped under. All tests in a build
      * share it, so the first non-empty value wins.
      */
-    private static String buildNameOf(Collection<TestingbotTest> tests) {
+    static String buildNameOf(Collection<TestingbotTest> tests) {
         if (tests == null) {
             return "";
         }
