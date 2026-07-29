@@ -5,7 +5,7 @@ plugins {
 dependencies {
     implementation(project(":testingbot-teamcity-common"))
     // Launched as a separate process, never loaded into the agent JVM
-    runtimeOnly("com.testingbot:TestingBotTunnel:4.0")
+    runtimeOnly("com.testingbot:TestingBotTunnel:4.8")
     provided("org.jetbrains.teamcity:agent-api:${property("teamcityVersion")}")
 }
 
@@ -14,7 +14,7 @@ dependencies {
 val tunnelJar: Configuration by configurations.creating
 
 dependencies {
-    tunnelJar("com.testingbot:TestingBotTunnel:4.0")
+    tunnelJar("com.testingbot:TestingBotTunnel:4.8")
     testImplementation("org.jetbrains.teamcity:agent-api:${property("teamcityVersion")}")
     testImplementation(platform("org.junit:junit-bom:5.11.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")
