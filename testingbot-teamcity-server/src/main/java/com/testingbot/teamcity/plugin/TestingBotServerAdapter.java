@@ -1,24 +1,23 @@
 package com.testingbot.teamcity.plugin;
 
 import com.testingbot.models.TestingbotTest;
-import com.testingbot.teamcity.plugin.Constants;
 import com.testingbot.testingbotrest.TestingbotREST;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Iterator;
-import org.apache.log4j.Logger;
+import java.util.LinkedHashSet;
+import java.util.Set;
+import jetbrains.buildServer.log.Loggers;
 import jetbrains.buildServer.serverSide.BuildServerAdapter;
 import jetbrains.buildServer.serverSide.SBuildFeatureDescriptor;
 import jetbrains.buildServer.serverSide.SBuildServer;
+import jetbrains.buildServer.serverSide.SBuildType;
 import jetbrains.buildServer.serverSide.SRunningBuild;
 import jetbrains.buildServer.serverSide.buildLog.LogMessage;
-import org.apache.commons.lang.StringUtils;
+import jetbrains.buildServer.util.StringUtil;
 
 public class TestingBotServerAdapter extends BuildServerAdapter {
 
-    private static final String TB_SESSION_ID = "TestingBotSessionID";
     private final SBuildServer sBuildServer;
-    private static final Logger logger = Logger.getLogger(TestingBotServerAdapter.class);
 
     public TestingBotServerAdapter(SBuildServer sBuildServer) {
         this.sBuildServer = sBuildServer;
@@ -30,60 +29,68 @@ public class TestingBotServerAdapter extends BuildServerAdapter {
 
     @Override
     public void buildFinished(SRunningBuild build) {
-        super.buildFinished(build);
-        ArrayList<String> sessionIds = new ArrayList();
+        SBuildFeatureDescriptor feature = getTBBuildFeature(build);
+        if (feature == null) {
+            return;
+        }
+
+        Set<String> sessionIds = new LinkedHashSet<>();
         Iterator<LogMessage> iterator = build.getBuildLog().getMessagesIterator();
-        logger.info("Build finished");
         while (iterator.hasNext()) {
             LogMessage logMessage = iterator.next();
-            String line = logMessage.getText();
-            logger.info("Scanning line " + line);
-            if (StringUtils.containsIgnoreCase(line, TB_SESSION_ID)) {
-                //extract session id
-                String sessionId = StringUtils.substringBetween(line, TB_SESSION_ID + "=", " ");
-                if (sessionId == null) {
-                    sessionId = StringUtils.substringAfter(line, TB_SESSION_ID + "=");
-                }
-                if (sessionId != null && !sessionId.equalsIgnoreCase("null")) {
-                    sessionId = StringUtils.trim(StringUtils.chomp(sessionId));
-                    sessionIds.add(sessionId);
-                    sendBuildNumber(build, sessionId);
-                }
-            }
+            sessionIds.addAll(SessionIdParser.parse(logMessage.getText()));
         }
 
-        build.setTags(sessionIds);
+        if (sessionIds.isEmpty()) {
+            return;
+        }
+        Loggers.SERVER.debug("TestingBot: found " + sessionIds.size() + " session(s) in build " + build.getBuildId());
+
+        for (String sessionId : sessionIds) {
+            sendBuildNumber(build, feature, sessionId);
+        }
+
+        // Merge session IDs into the existing tags instead of replacing them
+        Set<String> tags = new LinkedHashSet<>(build.getTags());
+        if (tags.addAll(sessionIds)) {
+            build.setTags(new ArrayList<>(tags));
+        }
     }
 
-    private void sendBuildNumber(SRunningBuild build, String sessionId) {
-        if (build.getBuildType() == null) {
-            return;
+    private SBuildFeatureDescriptor getTBBuildFeature(SRunningBuild build) {
+        SBuildType buildType = build.getBuildType();
+        if (buildType == null) {
+            return null;
         }
-        Collection<SBuildFeatureDescriptor> features = build.getBuildType().getBuildFeatures();
-        if (features.isEmpty()) {
-            return;
-        }
-        for (SBuildFeatureDescriptor feature : features) {
+        for (SBuildFeatureDescriptor feature : buildType.getBuildFeatures()) {
             if (feature.getType().equals(Constants.BUILD_FEATURE_TYPE)) {
-                TestingbotREST testingbotREST = new TestingbotREST(getKey(feature), getSecret(feature));
-                TestingbotTest test = testingbotREST.getTest(sessionId);
-                String buildNumber = build.getBuildTypeExternalId() + build.getBuildNumber();
-                logger.info("Setting build number " + buildNumber + " for test " + sessionId + " user: " + getKey(feature));
-                test.setBuild(buildNumber);
-                if (test.isSuccess() == false) {
-                    test.setSuccess(build.getStatusDescriptor().getStatus().isSuccessful());
+                if (StringUtil.isEmptyOrSpaces(feature.getParameters().get(Constants.TB_KEY))
+                        || StringUtil.isEmptyOrSpaces(feature.getParameters().get(Constants.TB_SECRET))) {
+                    return null;
                 }
-                testingbotREST.updateTest(test);
+                return feature;
             }
         }
+        return null;
     }
 
-    private String getKey(SBuildFeatureDescriptor feature) {
-        return feature.getParameters().get(Constants.TB_KEY);
+    private void sendBuildNumber(SRunningBuild build, SBuildFeatureDescriptor feature, String sessionId) {
+        try {
+            TestingbotREST testingbotREST = new TestingbotREST(
+                    feature.getParameters().get(Constants.TB_KEY),
+                    feature.getParameters().get(Constants.TB_SECRET));
+            TestingbotTest test = testingbotREST.getTest(sessionId);
+            if (test == null) {
+                Loggers.SERVER.warn("TestingBot: no test found for session " + sessionId);
+                return;
+            }
+            test.setBuild(build.getBuildTypeExternalId() + build.getBuildNumber());
+            if (!test.isSuccess()) {
+                test.setSuccess(build.getStatusDescriptor().getStatus().isSuccessful());
+            }
+            testingbotREST.updateTest(test);
+        } catch (Exception e) {
+            Loggers.SERVER.warn("TestingBot: failed to update test " + sessionId + ": " + e.getMessage());
+        }
     }
-
-    private String getSecret(SBuildFeatureDescriptor feature) {
-        return feature.getParameters().get(Constants.TB_SECRET);
-    }
-
 }
