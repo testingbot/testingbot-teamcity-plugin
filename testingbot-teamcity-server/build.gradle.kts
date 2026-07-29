@@ -37,6 +37,9 @@ teamcity {
             vendorUrl = "https://testingbot.com"
             vendorLogo = "https://testingbot.com/assets/logo-head.png"
             useSeparateClassloader = true
+            // 2024.12. The plugin is compiled against that API and ships Java 11
+            // bytecode, so older servers must not be offered this version.
+            minimumBuild = "174331"
         }
 
         publish {
