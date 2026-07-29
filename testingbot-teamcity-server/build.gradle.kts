@@ -4,7 +4,7 @@ plugins {
 
 dependencies {
     implementation(project(":testingbot-teamcity-common"))
-    implementation("com.testingbot:testingbotrest:1.0.10") {
+    implementation("com.testingbot:testingbotrest:1.1.0") {
         // testingbotrest wrongly declares junit as a compile dependency
         exclude(group = "junit")
         exclude(group = "org.hamcrest")
