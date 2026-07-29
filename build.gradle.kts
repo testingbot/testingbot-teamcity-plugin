@@ -31,8 +31,4 @@ subprojects {
     tasks.withType<Test>().configureEach {
         useJUnitPlatform()
     }
-
-    dependencies {
-        "implementation"("commons-lang:commons-lang:2.6")
-    }
 }
