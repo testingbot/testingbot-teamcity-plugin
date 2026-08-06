@@ -13,7 +13,7 @@ dependencies {
     provided("org.jetbrains.teamcity:server-web-api:${property("teamcityVersion")}")
     agent(project(path = ":testingbot-teamcity-agent", configuration = "plugin"))
 
-    testImplementation(platform("org.junit:junit-bom:5.11.4"))
+    testImplementation(platform("org.junit:junit-bom:6.1.2"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testImplementation("org.mockito:mockito-core:5.14.2")
     testImplementation("org.jetbrains.teamcity:server-api:${property("teamcityVersion")}")

@@ -16,7 +16,7 @@ val tunnelJar: Configuration by configurations.creating
 dependencies {
     tunnelJar("com.testingbot:TestingBotTunnel:4.0")
     testImplementation("org.jetbrains.teamcity:agent-api:${property("teamcityVersion")}")
-    testImplementation(platform("org.junit:junit-bom:5.11.4"))
+    testImplementation(platform("org.junit:junit-bom:6.1.2"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testImplementation("org.mockito:mockito-core:5.14.2")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
