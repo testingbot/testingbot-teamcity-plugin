@@ -26,7 +26,7 @@ jobs:
         run: ./gradlew build -PpluginVersion="${GITHUB_REF_NAME#v}"
 
       - name: Attest build provenance (OIDC)
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: testingbot-teamcity-server/build/distributions/*.zip
 
